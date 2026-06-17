@@ -6,12 +6,24 @@ All notable changes to claude-harness will be documented in this file.
 
 ### Added
 - Development pipeline ported from osn-harness (company-specific compliance
-  stripped, made portable): commands `discover`, `spec`, `go`, `check`, `ship`,
-  `team`, `flow`, `orbit`; agents `planner`, `code-reviewer`, `security-reviewer`,
-  `test-advisor`, `evaluator`, `api-contract`, `db-migrate`, `epic-{builder,planner,reviewer,auditor}`;
-  skills `council`, `tdd`, `commit`, `verify`, `context`. FSS/PAN/RRN/KTFC and
-  payment-domain logic replaced with a generic security baseline and
-  "critical-path" framing; CodeCommit/region-lock replaced with GitHub defaults.
+  stripped, made portable).
+  - **Commands** (`commands/harness/`): `discover`, `spec`, `go`, `check`,
+    `ship`, `team`, `flow`, `orbit`, plus daily helpers `work`, `debug`, `test`,
+    `review`, `refactor`, `docs`, `audit`, `setup`.
+  - **Agents** (`agents/`): `planner`, `code-reviewer`, `security-reviewer`,
+    `test-advisor`, `evaluator`, `api-contract`, `db-migrate`, `perf`,
+    `refactoring-advisor`, `epic-{builder,planner,reviewer,auditor}`.
+  - **Skills** (`skills/harness/`): `council`, `tdd`, `commit`, `verify`,
+    `context`, `simplify`, `secure`, `debug`, `debug-sandbox`, `discover`,
+    `document`, `deps-audit`, `api-scanner`, `perf`, `test-gen`, `test-impact`,
+    `refactor-sandbox`, `agent-introspection`, `_dispatch`.
+  - FSS/PAN/RRN/KTFC and payment-domain logic replaced with a generic
+    secret/PII/injection security baseline and "critical-path" framing;
+    CodeCommit/region-lock replaced with GitHub (`gh`) defaults; external
+    LLM/SaaS infra prohibitions removed.
+  - Excluded as org-specific: `onboarding`, `osn`, `harness-init`, `batch-audit`.
+  - `install.sh` now symlinks `skills/harness/`; README + AGENTS.md document the
+    pipeline.
 
 ### Changed
 - `/harness/evolve` redesigned as a conversational cycle. Findings are reviewed

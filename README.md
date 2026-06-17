@@ -1,8 +1,11 @@
 # claude-harness
 
-A **self-improving governance framework** for AI-assisted development.
+A **self-improving governance framework + development pipeline** for AI-assisted development.
 
-Manages multi-stack project templates, enforces quality gates via git hooks, and **automatically evolves itself** by watching external ecosystem changes and internal usage patterns — with human approval on every change.
+It does two things:
+
+1. **Drives the work** — a `spec → go → check → ship` pipeline of slash commands, sub-agents, and skills that take a requirement from idea to reviewed PR with TDD, parallel review, and quality gates.
+2. **Governs and improves itself** — manages multi-stack project templates, enforces quality gates via git hooks, and **automatically evolves** by watching external ecosystem changes and internal usage patterns — with human approval on every change.
 
 ## How It Works
 
@@ -67,6 +70,40 @@ make audit DIR=/path/to/my-project
 
 ## Features
 
+### Development Pipeline
+
+A complete idea-to-PR workflow, runnable phase-by-phase or end-to-end via `/harness/flow`:
+
+```
+/harness/discover → /harness/spec → /harness/go → /harness/check → /harness/ship
+   (clarify)         (requirements)   (TDD build)   (parallel QA)    (PR + gate)
+                                          │              │
+                                  ┌───────┴──────┐  ┌────┴─────────────┐
+                                  │ epic-builder │  │ code-reviewer    │
+                                  │ (TDD agents) │  │ security-reviewer│
+                                  └──────────────┘  │ test-advisor     │
+                                                     │ + epic-auditor   │
+                                                     └──────────────────┘
+```
+
+| Command | Role |
+|---------|------|
+| `/harness/discover` | Probe a vague request (5 Whys / JTBD) into a clear problem |
+| `/harness/spec` | Numbered Requirements + Acceptance Criteria → `SPEC-{ts}.md` |
+| `/harness/go` | Map requirements to tasks, build via TDD sub-agents (parallel, worktree-isolated) |
+| `/harness/check` | Parallel verification: reviewer + auditor + test runner, scope-based gates |
+| `/harness/ship` | Eval gate → PR creation (GitHub by default) |
+| `/harness/team` | Design/hire an agent team for `/go` to use |
+| `/harness/flow` / `/harness/orbit` | Autonomous pipeline: spec → go → check → ship → evolve |
+
+Daily helpers: `/harness/work`, `/harness/debug`, `/harness/test`, `/harness/review`, `/harness/refactor`, `/harness/docs`, `/harness/audit`, `/harness/setup`.
+
+**Sub-agents** (`agents/`): planner, code-reviewer, security-reviewer, test-advisor, evaluator, api-contract, db-migrate, perf, refactoring-advisor, and the `epic-*` team (builder/planner/reviewer/auditor).
+
+**Skills** (`skills/harness/`): council, tdd, commit, verify, context, simplify, secure, debug, discover, document, deps-audit, api-scanner, perf, test-gen, test-impact, agent-introspection, and the `_dispatch` auto-router.
+
+> The pipeline ships with a **generic security baseline** (secret/PII/injection detection deferring to each project's `.gitleaks.toml`) and "critical-path" review heuristics — no organization-specific compliance baked in.
+
 ### Multi-Stack Templates
 
 Golden patterns for 5 stacks, each with tailored lefthook hooks and AI collaboration guides:
@@ -107,6 +144,9 @@ Session-end hooks silently collect command/hook usage frequency, error patterns,
 
 ```
 claude-harness/
+├── commands/harness/     # Slash commands (discover/spec/go/check/ship/flow/…)
+├── agents/               # Sub-agents (planner, reviewers, epic-* team)
+├── skills/harness/        # Auto-invoked skills (council, tdd, verify, …)
 ├── hooks/                # Auto-executed (session lifecycle)
 │   ├── _scope.sh         # Scope gating (opt-in)
 │   ├── session-start.sh  # Context injection + watch trigger

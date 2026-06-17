@@ -61,6 +61,19 @@ make test          # lint + validate
 /harness/orbit      # Alias of /flow
 ```
 
+**Daily helpers**:
+
+```
+/harness/work       # Daily development workflow entry point
+/harness/debug      # Structured root-cause debugging
+/harness/test       # Unified testing (run / gen / impact)
+/harness/review     # Unified code review (quality/security/perf/api/db)
+/harness/refactor   # Refactoring analysis & proposals
+/harness/docs       # ADR / architecture documentation
+/harness/audit      # Compliance & dependency health
+/harness/setup      # Project init & multi-project status
+```
+
 **Self-improvement**:
 
 ```
