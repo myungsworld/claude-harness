@@ -18,7 +18,7 @@ echo "Installing claude-harness from: ${HARNESS_DIR}"
 echo ""
 
 # ── 1. Create directories ────────────────────────────────
-for d in "$CLAUDE_DIR" "$HARNESS_HOME" "${CLAUDE_DIR}/hooks" "${CLAUDE_DIR}/commands" "${CLAUDE_DIR}/agents"; do
+for d in "$CLAUDE_DIR" "$HARNESS_HOME" "${CLAUDE_DIR}/hooks" "${CLAUDE_DIR}/commands" "${CLAUDE_DIR}/agents" "${CLAUDE_DIR}/skills"; do
   if [ ! -d "$d" ]; then
     _dry "mkdir $d" || mkdir -p "$d"
     _log "+ $d"
@@ -88,6 +88,27 @@ if [ -d "$AGENTS_SRC" ]; then
       _log "+ agents/${bname}"
     fi
   done
+fi
+
+# ── 4b. Symlink skills ───────────────────────────────────
+SKILLS_SRC="${HARNESS_DIR}/skills/harness"
+SKILLS_DST="${CLAUDE_DIR}/skills/harness"
+
+if [ -d "$SKILLS_SRC" ]; then
+  if [ -L "$SKILLS_DST" ]; then
+    CURRENT=$(readlink "$SKILLS_DST" 2>/dev/null || echo "")
+    if [ "$CURRENT" = "$SKILLS_SRC" ]; then
+      _log "skills/harness (already linked)"
+    else
+      _dry "relink skills/harness" || { rm "$SKILLS_DST"; ln -s "$SKILLS_SRC" "$SKILLS_DST"; }
+      _log "~ skills/harness (relinked)"
+    fi
+  elif [ -e "$SKILLS_DST" ]; then
+    _log "! skills/harness exists but is not a symlink — skipping"
+  else
+    _dry "symlink skills/harness" || ln -s "$SKILLS_SRC" "$SKILLS_DST"
+    _log "+ skills/harness"
+  fi
 fi
 
 # ── 5. Register hooks in settings.json ───────────────────

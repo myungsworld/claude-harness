@@ -48,12 +48,30 @@ make test          # lint + validate
 
 ### Slash commands (Claude Code)
 
+**Development pipeline** — `spec → go → check → ship`, orchestrated by `flow`/`orbit`:
+
+```
+/harness/discover   # Problem discovery (5 Whys / JTBD) when the request is vague
+/harness/spec       # Requirements + Acceptance Criteria → SPEC-{timestamp}.md
+/harness/go         # TDD execution: maps Requirements to tasks, runs subagents
+/harness/check      # Parallel verification (reviewer + auditor + test runner)
+/harness/ship       # PR creation + gate check (GitHub by default)
+/harness/team       # Design/hire an agent team for /go to use
+/harness/flow       # Autonomous pipeline: spec → go → check → ship → evolve
+/harness/orbit      # Alias of /flow
+```
+
+**Self-improvement**:
+
 ```
 /harness/evolve     # Conversational self-improvement cycle (no flags, no sub-commands)
 ```
 
-The cycle runs end-to-end in the conversation. Nothing persists in a "pending" state —
-when the conversation ends, the cycle ends. See `commands/harness/evolve.md`.
+The pipeline commands map to sub-agents in `agents/` (planner, code-reviewer,
+security-reviewer, test-advisor, evaluator, api-contract, db-migrate, epic-*) and
+skills in `skills/harness/` (council, tdd, commit, verify, context). The evolve cycle
+runs end-to-end in the conversation — nothing persists in a "pending" state.
+See `commands/harness/*.md`.
 
 ## 3. Project Structure
 

@@ -4,6 +4,15 @@ All notable changes to claude-harness will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Development pipeline ported from osn-harness (company-specific compliance
+  stripped, made portable): commands `discover`, `spec`, `go`, `check`, `ship`,
+  `team`, `flow`, `orbit`; agents `planner`, `code-reviewer`, `security-reviewer`,
+  `test-advisor`, `evaluator`, `api-contract`, `db-migrate`, `epic-{builder,planner,reviewer,auditor}`;
+  skills `council`, `tdd`, `commit`, `verify`, `context`. FSS/PAN/RRN/KTFC and
+  payment-domain logic replaced with a generic security baseline and
+  "critical-path" framing; CodeCommit/region-lock replaced with GitHub defaults.
+
 ### Changed
 - `/harness/evolve` redesigned as a conversational cycle. Findings are reviewed
   individually in dialogue; Claude no longer pre-assigns priorities or decides
