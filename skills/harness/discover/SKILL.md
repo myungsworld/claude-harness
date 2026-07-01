@@ -13,7 +13,7 @@ NO SPEC WITHOUT A PROBLEM STATEMENT. Building the wrong thing well is worse than
 
 ### 0. Recall
 
-Call `mem_recall` with the current topic area. Check for past `decision` or `pattern` nodes. If prior exploration exists, reference it: "We discussed something similar before..."
+Grep `$HARNESS_DIR/memory/INDEX.md` for the current topic area. Check for past `decision` or `pattern` entries. If prior exploration exists, reference it: "We discussed something similar before..."
 
 ### 1. Listen
 

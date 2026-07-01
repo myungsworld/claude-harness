@@ -12,8 +12,8 @@ NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST. Symptom fixes are whack-a-mole 
 ## Process
 
 ### 0. Recall
-- `mem_search` for the error message or file name
-- If a past `resolution` or `pattern` node exists, apply it directly
+- Grep `$HARNESS_DIR/memory/INDEX.md` for the error message or file name
+- If a past `resolution` or `pattern` entry exists, apply it directly
 
 ### 1. Observe
 - Read the full error message and stack trace
@@ -39,7 +39,7 @@ Form 2-3 possible causes. Rank by likelihood.
 - If this was a bug, the regression test stays
 
 ### 6. Record
-- If fix involved 3+ debug steps, record a `resolution` node via `mem_add`
+- If fix involved 3+ debug steps, Write a `resolution` memory to `$HARNESS_DIR/memory/` (+ INDEX.md line)
 - Include: error category, root cause, solution approach
 
 ## When to Trigger

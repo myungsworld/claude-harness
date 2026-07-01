@@ -96,7 +96,7 @@ When resuming from a snapshot (e.g., after `/harness/setup` or a new session):
 
 ```
 1. Read $HARNESS_DIR/sessions/snapshot-{latest}.md
-2. Re-load mcp__harness-mem context (mem_context call)
+2. Re-load memory index from $HARNESS_DIR/memory/INDEX.md
 3. Re-load evolved skills from $HARNESS_DIR/evolved/
 4. Report: "Resumed from snapshot {filename}. Continuing: {task description}."
 5. Execute the Resume Command from the snapshot
