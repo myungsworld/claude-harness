@@ -91,7 +91,7 @@ Check 시도 2/3...
 
 `/harness/ship` 실행:
 - Eval 게이트 통과
-- GitHub PR 생성 (`gh pr create`; self-hosted git은 해당 CLI로 대체)
+- PR 생성 (기본 GitHub `gh pr create`; 다른 호스트면 해당 PR CLI로 대체 — 예: GitLab `glab mr create`, CodeCommit `aws codecommit create-pull-request`)
 - PR 본문에 SPEC + Check 리포트 포함
 
 CI 모니터링:

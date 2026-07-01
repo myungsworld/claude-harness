@@ -277,7 +277,7 @@ gh pr create \
 - [ ] Integration tests pass
 - [ ] Manual verification done"
 ```
-> Self-hosted git(CodeCommit/GitLab) 사용 시 `gh pr create`를 해당 CLI로 대체하세요.
+> Default host is GitHub (`gh`). On a non-GitHub remote, substitute its PR CLI — e.g. GitLab `glab mr create`, Bitbucket `bb pr create`, AWS CodeCommit `aws codecommit create-pull-request`.
 
 **6d. CI:** 브랜치 보호/승인 규칙 확인. PR 생성 후 리뷰어에게 승인 요청.
 

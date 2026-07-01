@@ -18,7 +18,7 @@ Generates tests, checks coverage, and verifies API contracts.
    - Happy path, Error/exception, Boundary values.
    - Numeric/money amounts (Decimal/rounding), when applicable.
    - Concurrency (Race conditions).
-3. **Security**: Only use synthetic data. Real PII is strictly prohibited (e.g., use `000000-0000000`).
+3. **Security**: Only use synthetic data. Real PII is strictly prohibited — use obvious fakes only (e.g. test card `4111-1111-1111-1111`, `test@example.com`).
 
 ### `test coverage` (Coverage Analysis)
 1. Run language-specific coverage tools (`go test -cover`, `jest --coverage`, etc.).

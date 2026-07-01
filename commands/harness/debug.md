@@ -1,6 +1,6 @@
 # /harness/debug — Structured Debugging Support
 
-Systematically analyzes error messages, stack traces, or unexpected behavior per the project security policy.
+Systematically analyzes error messages, stack traces, or unexpected behavior while respecting the project's security and privacy rules.
 
 ## Usage
 

@@ -24,6 +24,6 @@ If **FAIL**, halt and show required fixes.
 
 ### 2. PR Creation
 1. Create PR with `gh pr create` (GitHub default).
-2. Self-hosted git (CodeCommit/GitLab) 사용 시 해당 CLI(`aws codecommit create-pull-request` 등)로 대체.
+2. On a non-GitHub remote, substitute its PR CLI — e.g. GitLab `glab mr create`, Bitbucket `bb pr create`, AWS CodeCommit `aws codecommit create-pull-request`.
 3. Draft PRs only supported for GitHub.
 4. Include Eval result summary in the Verification section of the PR body.

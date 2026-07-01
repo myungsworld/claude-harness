@@ -21,7 +21,7 @@ Collect changed files via `git diff --cached --name-only` (default) or `git diff
 - **Architecture**: Clean Architecture layer violations.
 - **Code style**: Context/error wrapping, strict types, ownership.
 - **Complexity**: 50+ line functions, 3+ nesting levels, 5+ params.
-- **Security (CRITICAL)**: Hardcoded secrets, PII (RRN, Card PAN), SQL injection, unsafe eval/exec.
+- **Security (CRITICAL)**: Hardcoded secrets, PII (e.g. national IDs, card numbers/PAN, emails, phone numbers), SQL injection, unsafe eval/exec.
 - **Security (WARNING)**: PII in logs, `.env` changes, auth/sensitive flow changes.
 
 ### 3. Specialized Reviews (Triggered by Flags or Auto-detection)
