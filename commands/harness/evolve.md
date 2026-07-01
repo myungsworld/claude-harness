@@ -74,8 +74,8 @@ complements but does not replace this.
 ### Step 3 — Registered sources + internal signals
 
 ```bash
-bash $HARNESS_ROOT/scripts/watch-check.sh --check       # overdue sources
-bash $HARNESS_ROOT/scripts/evolve.sh --phase internal   # signals + drift + churn
+harness watch --check       # overdue sources (wraps scripts/watch-check.sh)
+harness evolve              # internal signals: usage, drift, churn (wraps scripts/evolve.sh --phase internal)
 ```
 
 For each overdue source, do the appropriate check (WebFetch / `gh api` / internal scan),

@@ -66,5 +66,5 @@ Analyzes modules/packages and identifies refactoring opportunities per Clean Arc
 
 - Security-sensitive or business-critical: "senior review required" tag + incremental steps mandatory
 - No big-bang refactoring — one refactoring per PR
-- No tests → propose test addition first via `/harness/test-gen`
+- No tests → propose test addition first via `/harness/test gen`
 - Reference existing ADRs in DECISION.md before changing intentional design decisions

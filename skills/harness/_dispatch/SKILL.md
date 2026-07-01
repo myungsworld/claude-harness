@@ -23,7 +23,7 @@ Invoke the matching skill **BEFORE** responding. Even 1% relevance = invoke.
 | User wants to commit changes | **commit** |
 | Context window > 70% used | **context** |
 | User request is vague, unfocused, or solution without problem | **discover** |
-| User shares code for review / asks to refactor/analyze | **syntagma** → `analyze_code` + `suggest_refactorings` → feed into `/flow` Direct |
+| User shares code for review / asks to refactor/analyze | analyze code smells + suggest refactorings → feed into `/flow` Direct |
 | Session start (project has harness-mem psychographic node) | `mem_query` type=psychographic → apply 5-dimension profile |
 | Orchestration run active (`$HARNESS_DIR/orchestrator/run.json` status="running") | **orchestrate** |
 | Inter-agent message received or `/intervene` run | **orchestrate** |
@@ -50,7 +50,7 @@ Surface transitions explicitly — do NOT auto-proceed.
 When `/flow` is active (`$HARNESS_DIR/flow/PIPELINE-*.json` with `status: running`):
 - **SUPPRESS** normal phase transition prompts — flow handles its own transitions
 - **Dispatch skills normally** — tdd, debug, verify, secure, perf, simplify, document, context all fire as usual
-- **syntagma pre-analysis**: if `suggest_refactorings` output is in context before `/flow`, pass to Step 2C and skip mode selection → Direct Build
+- **pre-analysis fast-path**: if code-analysis output (smells / suggested refactorings) is in context before `/flow`, pass to Step 2C and skip mode selection → Direct Build
 - **After flow completes** (`status: complete` or `status: aborted`) — resume normal dispatch
 
 ## Confusion Protocol

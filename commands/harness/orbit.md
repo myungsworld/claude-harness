@@ -66,7 +66,7 @@ R이 3개 이상이면 `/harness/team` 팀 구성 여부를 확인합니다.
 ### Phase 2: Go
 
 `/harness/go` 실행:
-- feature/{goal_slug} 브랜치 생성
+- feat/{goal_slug} 브랜치 생성
 - TDD 서브에이전트로 구현
 - 모든 AC 통과 확인
 

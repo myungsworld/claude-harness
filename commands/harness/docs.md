@@ -1,6 +1,6 @@
 # /harness/docs — Project Documentation Manager
 
-> **⚠️ Deprecated**: This command has seen 0 usage across all projects in the last 30 days. Scheduled for removal next quarter (2026-Q3) unless usage resumes. Use alcove MCP for document management instead.
+> **⚠️ Deprecated**: This command has seen 0 usage across all projects in the last 30 days. Scheduled for removal next quarter (2026-Q3) unless usage resumes.
 
 Manages ADRs (Architecture Decision Records) and high-level architecture documents.
 

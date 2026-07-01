@@ -45,7 +45,7 @@ Update after every phase transition — this is the checkpoint if context is com
 > **2. Council** — Clear but complex (architecture, trade-offs, multiple concerns). 4-voice council auto-generates spec and proceeds.
 > **3. Direct** — Clear and simple. Spec written immediately, build starts now.
 
-**Exception — skip mode selection if syntagma results are in context** (`analyze_code` / `suggest_refactorings` output present): enter Direct automatically.
+**Exception — skip mode selection if code-analysis results are already in context** (output from a static-analysis tool, or Claude's own smell/refactoring analysis of shared code): enter Direct automatically.
 
 Do NOT proceed until the user picks a mode. Record: `"mode": "interactive" | "council" | "direct"`.
 
@@ -107,7 +107,7 @@ goal_slug: {kebab-case}
 {key decisions from council synthesis}
 ```
 
-Record via `mem_add` (type=decision, importance=0.9). Show spec as FYI → **proceed immediately to Step 3**.
+Show spec as FYI → **proceed immediately to Step 3**.
 
 ---
 
@@ -115,10 +115,10 @@ Record via `mem_add` (type=decision, importance=0.9). Show spec as FYI → **pro
 
 Write spec immediately — no council, no discovery.
 
-**If syntagma results are present:**
+**If code-analysis results are present** (from a static-analysis tool or Claude's own analysis of shared code):
 - Map each detected smell → Requirement (e.g., God Class → R1: Extract responsibilities)
 - Map each suggested refactoring → AC (e.g., Extract Method → AC1: each method ≤ 20 lines, single responsibility)
-- Use syntagma output as authoritative source — do NOT re-derive from raw request
+- Use the analysis output as authoritative source — do NOT re-derive from raw request
 
 **Otherwise:** derive `goal_slug`, Requirements, and AC directly from the request.
 
@@ -131,7 +131,7 @@ Write `$HARNESS_DIR/specs/SPEC-{timestamp}.md` with `status: approved`. Show as 
 Update state: `"phase": "go"`.
 
 1. Load spec: `ls -t $HARNESS_DIR/specs/SPEC-*.md | head -1` — extract `goal_slug`, R1…, AC1…
-2. Create branch: `git checkout -b feature/{goal_slug}`
+2. Create branch: `git checkout -b feat/{goal_slug}`
 3. Plan tasks — map each Requirement:
    ```
    Task 1: [desc] — satisfies: R1 — depends on: none    — modifies: [files]
@@ -158,7 +158,7 @@ Update state: `"phase": "go"`.
 ```
 ## Go Report
 - Spec: SPEC-{timestamp} ({goal_slug})
-- Branch: feature/{goal_slug}
+- Branch: feat/{goal_slug}
 - Requirements: R1 ✅, R2 ✅, ...
 - AC verified: AC1 ✅, AC2 ✅, ...
 - Tests: X/Y passing
@@ -304,7 +304,7 @@ Update state: `"phase": "complete"`, `"status": "complete"`.
 - Pipeline: PIPELINE-{id}
 - Mode: {interactive|council|direct}
 - Spec: SPEC-{timestamp} ({goal_slug})
-- Branch: feature/{goal_slug}
+- Branch: feat/{goal_slug}
 - PR: {URL}
 - Duration: {started_at → now}
 
@@ -323,29 +323,30 @@ Update state: `"phase": "complete"`, `"status": "complete"`.
 ### Ship Report   {embedded}
 ```
 
-### Step 7a: Evolve (Auto)
+### Step 7a: Evolve (signal surface — non-mutating)
 
-PR created + CI green → run `/evolve` automatically:
-1. Read `$HARNESS_DIR/obs/` session logs
-2. Read `$HARNESS_DIR/metrics.json` + `evolution.jsonl`
-3. Detect failure patterns, weak tools, weak file types
-4. Seed evolved skills if thresholds met; gate + cap at `MAX_EVOLVED_SKILLS` (10)
+PR created + CI green → surface evolution signals. This does NOT auto-apply anything:
+applying a change requires the conversational `/harness/evolve` cycle (human gate).
+
+1. Run `harness evolve` — internal signals (usage, drift, churn) for this cycle
+2. Note failure patterns, weak tools, weak file types observed during this flow
+3. Report them as candidates only — nothing is auto-seeded
 
 ```
-## Evolve Report
+## Evolve Signals
 - Patterns detected: {list or "none"}
-- Skills evolved:    {list or "none"}
+- Candidates for /harness/evolve: {list or "none"}
 - Trend: {improving | stable | declining}
 ```
 
 Push `{"phase": "evolve", "status": "complete"}` to `phase_history`.
 
-**Flow + Evolve complete. The next session starts smarter.**
+**Flow complete. Run `/harness/evolve` to review the candidates in dialogue and decide.**
 
 ---
 
 ## Red Flags
-- Skipping mode selection without syntagma results present
+- Skipping mode selection without code-analysis results present
 - Proceeding past spec without `status: approved`
 - Continuing after 3 check failures without user consent
 - Skipping isolated integration test before PR

@@ -31,7 +31,7 @@ description: "Go phase. Run after /spec. Reads the approved SPEC file, maps Requ
 
 ```bash
 GOAL_SLUG=$(grep 'goal_slug:' "$SPEC_FILE" | awk '{print $2}')
-BRANCH="feature/${GOAL_SLUG}"
+BRANCH="feat/${GOAL_SLUG}"
 git checkout -b "$BRANCH" 2>/dev/null || git checkout "$BRANCH"
 ```
 
@@ -85,15 +85,16 @@ AC1.3 ⚠️  TestLoginLockout — 미구현
 ### Step 5: SPEC 상태 업데이트 및 전환
 
 ```bash
-# SPEC 파일 status 업데이트
-sed -i '' 's/^status: .*/status: in-progress/' "$SPEC_FILE"
+# SPEC 파일 status 업데이트 (BSD/GNU sed 모두 호환)
+_tmp=$(mktemp)
+sed 's/^status: .*/status: in-progress/' "$SPEC_FILE" > "$_tmp" && mv "$_tmp" "$SPEC_FILE"
 ```
 
 완료 메시지:
 
 ```
 ✅ 구현 완료
-   브랜치: feature/{goal_slug}
+   브랜치: feat/{goal_slug}
    태스크: {N}개 완료
    AC 통과: {M}/{M}
    SPEC: status → in-progress
