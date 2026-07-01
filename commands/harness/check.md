@@ -48,7 +48,30 @@ description: "Check phase. Run after /go. Launches parallel agents (reviewer + a
 | `migrations/`, `*.sql`, `*_migration.go` | DB 마이그레이션 안전성 — lock/destructive op (`db-migrate`) |
 | `*.html`, `*.tsx`, `*.vue` (UI 파일) | 접근성 — WCAG 2.1 AA 기본 항목 |
 | `terraform/`, `*.tf`, `k8s/`, `*.yaml` (인프라) | 인프라 설정 — region, 시크릿 노출 여부 |
-| `*auth*`, `*payment*`, `*billing*` | 인증/결제 등 민감 플로우 — 추가 보안 검토 필수 표시 |
+| `*auth*`, `*payment*`, `*billing*`, `*.sql`, `migrations/` | 인증/결제/DB 등 민감 플로우 → **Step 2.5** 심층 보안 스캔 실행 |
+
+### Step 2.5: 심층 보안 스캔 (민감 파일 감지 시 실행)
+
+Step 2에서 `*auth*`, `*payment*`, `*billing*`, `*.sql`, `migrations/` 패턴이 감지되면 순차적으로 실행합니다.
+
+**2.5-A: `vuln-scan` 스킬 실행**
+
+`skills/harness/vuln-scan/SKILL.md` 절차를 따라 변경분 대상 4차원 스캔을 수행합니다:
+- Injection (SQL 문자열 결합, eval/exec, 커맨드 인젝션)
+- Auth & Secrets (인증 로직, 하드코딩된 시크릿/토큰/키)
+- Data Exposure (평문 로그에 노출되는 민감 데이터·PII)
+- Dependency (govulncheck / npm audit / cargo audit)
+
+결과를 `VULN-FINDINGS.json` 에 저장합니다.
+
+**2.5-B: `triage` 스킬 실행** (vuln-scan이 1건 이상 발견한 경우)
+
+`skills/harness/triage/SKILL.md` 절차를 따라 공격자 관점 검증을 수행합니다:
+- 각 발견 항목을 CONFIRMED / LIKELY / FALSE_POSITIVE 로 분류
+- 연쇄(chained) 발견과 root-cause 그룹 식별
+- CONFIRMED 항목을 심각도(CRITICAL/HIGH/MEDIUM/LOW)로 우선순위화
+
+결과를 `TRIAGE.json` 에 저장합니다.
 
 ### Step 3: AC 검증
 
@@ -74,6 +97,8 @@ SPEC 파일의 모든 AC를 하나씩 대조합니다:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  코드 품질        ✅ PASS   함수 최대 42줄, 중첩 최대 2단계
  보안             ⚠️  WARN   PII 로그 마스킹 누락 1건 (handler.go:87)
+ 취약점 스캔      ✅ PASS   CRITICAL 0, HIGH 0, MEDIUM 2   [민감 파일 감지 시]
+ 취약점 트리아지  ✅ PASS   CONFIRMED 0, 2 accepted        [vuln-scan 1건 이상 시]
  테스트 커버리지  ✅ PASS   변경 로직 커버 92%
  API 계약         ✅ PASS   breaking change 없음
  DB 마이그레이션  ✅ PASS   lock-safe, destructive op 없음

@@ -40,15 +40,21 @@ validate: ## Dry-run all 5 stack templates + variable consistency
 
 ## ── Quality ─────────────────────────────────────────
 .PHONY: lint
-lint: ## Bash syntax check on hooks + scripts
+lint: ## Bash syntax check on hooks + scripts + tests
 	@echo "Checking hooks..."
 	@for f in $(HARNESS_DIR)/hooks/*.sh; do bash -n "$$f" && echo "  ✓ $$(basename $$f)"; done
 	@echo "Checking scripts..."
 	@for f in $(HARNESS_DIR)/scripts/*.sh; do bash -n "$$f" && echo "  ✓ $$(basename $$f)"; done
+	@echo "Checking tests..."
+	@for f in $(HARNESS_DIR)/tests/*.sh; do bash -n "$$f" && echo "  ✓ $$(basename $$f)"; done
 	@echo "✓ All files pass syntax check"
 
+.PHONY: test-bash
+test-bash: ## Run the bash test suite (tests/test-*.sh)
+	@bash $(HARNESS_DIR)/tests/run.sh
+
 .PHONY: test
-test: lint validate ## lint + validate
+test: lint validate test-bash ## lint + validate + bash tests
 
 ## ── Projects ────────────────────────────────────────
 .PHONY: register
