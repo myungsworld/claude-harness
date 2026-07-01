@@ -5,6 +5,26 @@ All notable changes to claude-harness will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Event hooks** ported from osn-harness (de-branded, scope-gated, fail-open):
+  `post-edit.sh` (generic secret/PII block — private keys, cloud keys, card PANs),
+  `post-edit-lint.sh` (per-file lint hint), `audit-log.sh` (tool-usage JSONL),
+  `pre-commit-reminder.sh` (doc-update reminder), `pre-dangerous-cmd.sh`
+  (`rm -rf /` / force-push / `--no-verify` / destructive SQL / `chmod 777` blocker,
+  extensible via `guard-rules.yaml`), `pre-compact.sh` (working-state snapshot),
+  `stop-doc-update.sh` (Stop-hook doc prompt). `install.sh` now registers all
+  hooks into `settings.json` using the event-keyed format, migrating the legacy
+  array format and preserving user-added hooks.
+- **Security skills** (`skills/harness/`): `threat-model`, `vuln-scan`, `triage`
+  — attack-surface analysis → 4-dimension scan → attacker-perspective validation.
+  No fixed compliance rules; they honor a project's declared regime if any.
+- **Scripts**: `affected-packages.sh` (changed-file → selective test targets),
+  `validate-templates.sh` (`{{VAR}}` ↔ `bootstrap.sh` consistency check).
+- **Templates** (`templates/common/`): `guard-rules.yaml` (YAML-externalized guard
+  rules, installed to `~/.claude-harness/guard-rules.yaml`), `managed-mcp.json`
+  (default-deny MCP policy).
+- **lefthook**: all 5 stack templates gained a shared `commit-msg` hook
+  (Conventional Commits validation + `Co-Authored-By: Claude` stripping).
+
 - Development pipeline ported from osn-harness (company-specific compliance
   stripped, made portable).
   - **Commands** (`commands/harness/`): `discover`, `spec`, `go`, `check`,

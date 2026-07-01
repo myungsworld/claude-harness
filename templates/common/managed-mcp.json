@@ -1,0 +1,5 @@
+{
+  "_comment": "MCP policy — managed by claude-harness. Do not edit by hand.",
+  "_policy": "default-deny: only approved MCP servers may be used. Add servers via your harness fork, then re-sync.",
+  "mcpServers": {}
+}

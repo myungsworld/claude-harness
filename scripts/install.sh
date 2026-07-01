@@ -115,83 +115,85 @@ fi
 echo ""
 echo "Registering hooks in settings.json..."
 
-if ! command -v jq >/dev/null 2>&1; then
-  echo "  ! jq not found — skipping settings.json registration"
-  echo "    Install jq and re-run, or manually add hooks to ${SETTINGS}"
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "  ! python3 not found — skipping settings.json registration"
+  echo "    Install python3 and re-run, or manually add hooks to ${SETTINGS}"
 else
   [ ! -f "$SETTINGS" ] && echo '{}' > "$SETTINGS"
 
-  # Build hook registrations
-  # session-start.sh → SessionStart event
-  # session-end.sh   → SessionEnd event
-  HOOKS_JSON=$(cat <<'HOOKEOF'
+  # Managed hook registry: event → matcher → script.
+  # Rebuilt fresh on every install (idempotent); user-added hooks are preserved.
+  HOOKS_JSON=$(cat <<HOOKEOF
 [
-  {
-    "matcher": "",
-    "hooks": [
-      {
-        "type": "command",
-        "command": "bash HOOKS_DIR/session-start.sh",
-        "event": "SessionStart"
-      }
-    ]
-  },
-  {
-    "matcher": "",
-    "hooks": [
-      {
-        "type": "command",
-        "command": "bash HOOKS_DIR/session-end.sh",
-        "event": "SessionEnd"
-      }
-    ]
-  }
+  {"event": "SessionStart", "matcher": "",                  "script": "session-start.sh"},
+  {"event": "SessionEnd",   "matcher": "",                  "script": "session-end.sh"},
+  {"event": "PostToolUse",  "matcher": "Write|Edit",        "script": "post-edit.sh"},
+  {"event": "PostToolUse",  "matcher": "Write|Edit",        "script": "post-edit-lint.sh"},
+  {"event": "PostToolUse",  "matcher": "Write|Edit|Bash",   "script": "audit-log.sh"},
+  {"event": "PreToolUse",   "matcher": "Bash(git commit*)", "script": "pre-commit-reminder.sh"},
+  {"event": "PreToolUse",   "matcher": "Bash",              "script": "pre-dangerous-cmd.sh"},
+  {"event": "Stop",         "matcher": "",                  "script": "stop-doc-update.sh"},
+  {"event": "PreCompact",   "matcher": "",                  "script": "pre-compact.sh"}
 ]
 HOOKEOF
 )
 
-  # Replace placeholder with actual path
-  HOOKS_JSON=$(echo "$HOOKS_JSON" | sed "s|HOOKS_DIR|${HOOKS_SRC}|g")
-
   if [ "$DRY_RUN" = "1" ]; then
-    _dry "Would register hooks in settings.json"
+    _dry "Would register $(echo "$HOOKS_JSON" | grep -c '"event"') hooks in settings.json"
   else
-    # Merge hooks into settings.json, avoiding duplicates
-    python3 -c "
-import json, sys
+    SETTINGS_PATH="$SETTINGS" HOOKS_SRC="$HOOKS_SRC" HOOKS_JSON="$HOOKS_JSON" python3 <<'PYEOF' || echo "  ! Failed to register hooks in settings.json"
+import json, os
 
-settings_path = '$SETTINGS'
-hooks_dir = '$HOOKS_SRC'
+settings_path = os.environ['SETTINGS_PATH']
+hooks_src = os.environ['HOOKS_SRC']
+managed = json.loads(os.environ['HOOKS_JSON'])
 
 with open(settings_path) as f:
     settings = json.load(f)
 
-hooks = settings.get('hooks', [])
-new_hooks = json.loads('''$HOOKS_JSON''')
+existing = settings.get('hooks', {})
+norm = {}  # event -> list[ {matcher, hooks:[...]} ]
 
-# Check for existing harness hooks (avoid duplicates)
-existing_cmds = set()
-for h in hooks:
-    for hk in h.get('hooks', []):
-        existing_cmds.add(hk.get('command', ''))
+def add_group(ev, matcher, entry):
+    groups = norm.setdefault(ev, [])
+    grp = next((g for g in groups if g.get('matcher', '') == matcher), None)
+    if grp is None:
+        grp = {'matcher': matcher, 'hooks': []}
+        groups.append(grp)
+    grp['hooks'].append(entry)
+
+def is_managed(cmd):
+    return hooks_src in (cmd or '')
+
+# Carry over any non-harness hooks the user added; drop harness-managed ones (rebuilt below).
+if isinstance(existing, dict):
+    for ev, groups in existing.items():
+        for g in (groups or []):
+            for hk in g.get('hooks', []):
+                if not is_managed(hk.get('command', '')):
+                    add_group(ev, g.get('matcher', ''), hk)
+elif isinstance(existing, list):  # migrate legacy array format
+    for g in existing:
+        for hk in g.get('hooks', []):
+            if is_managed(hk.get('command', '')):
+                continue
+            ev = hk.get('event') or g.get('event')
+            if not ev:
+                continue
+            add_group(ev, g.get('matcher', ''), {'type': hk.get('type', 'command'), 'command': hk['command']})
 
 added = 0
-for nh in new_hooks:
-    cmd = nh['hooks'][0]['command']
-    if cmd not in existing_cmds:
-        hooks.append(nh)
-        added += 1
-        print(f'  + {nh[\"hooks\"][0][\"event\"]}: {cmd}')
-    else:
-        print(f'  = {nh[\"hooks\"][0][\"event\"]}: already registered')
+for m in managed:
+    cmd = f"bash {hooks_src}/{m['script']}"
+    add_group(m['event'], m['matcher'], {'type': 'command', 'command': cmd})
+    added += 1
+    print(f"  + {m['event']} [{m['matcher'] or '*'}]: {m['script']}")
 
-settings['hooks'] = hooks
-
+settings['hooks'] = norm
 with open(settings_path, 'w') as f:
     json.dump(settings, f, indent=2)
-
-print(f'  {added} hook(s) added to settings.json')
-" 2>/dev/null || echo "  ! Failed to register hooks in settings.json"
+print(f'  {added} harness hook(s) registered in settings.json')
+PYEOF
   fi
 fi
 
@@ -252,6 +254,14 @@ if [ ! -f "${HARNESS_HOME}/config" ]; then
 SCOPE_PARENTS=()
 CONFEOF
   _log "+ ${HARNESS_HOME}/config (edit to set scope)"
+fi
+
+# ── 7a. Seed global guard rules (consumed by pre-dangerous-cmd.sh) ──
+GUARD_SRC="${HARNESS_DIR}/templates/common/guard-rules.yaml"
+GUARD_DST="${HARNESS_HOME}/guard-rules.yaml"
+if [ -f "$GUARD_SRC" ] && [ ! -f "$GUARD_DST" ]; then
+  _dry "create ${GUARD_DST}" || cp "$GUARD_SRC" "$GUARD_DST"
+  _log "+ ${GUARD_DST} (edit to add project guard rules)"
 fi
 
 # ── 7b. Seed user preferences (auto-memory) ──────────────

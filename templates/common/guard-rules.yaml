@@ -1,0 +1,37 @@
+# guard-rules.yaml — harness guard rule definitions (YAML-externalized)
+# Installed to ~/.claude-harness/guard-rules.yaml by scripts/install.sh.
+# Project-local overrides: .harness-guard-rules.yaml (same id → local wins).
+# Consumed by hooks/pre-dangerous-cmd.sh.
+#
+# Schema:
+#   blocked:
+#     - id: <string>           # unique rule identifier
+#       pattern: <regex>|list  # string → single re.search; list → ALL patterns must match (AND)
+#       message: <string>      # reason shown to the user / AI
+#   warned:
+#     - (same schema)
+#
+# Rules handled by hardcoded bash logic (not listed here):
+#   git_reset_hard   — requires runtime branch check; bash handles the protected-branch case
+#   no_verify_bypass — requires -m message stripping; bash strips before checking
+
+blocked:
+  - id: rm_catastrophic
+    pattern: 'rm\s+(-[a-zA-Z]+\s+|--[a-z-]+\s+)*(\/(\s|$)|~\/?(\s|$)|\./(\s|$)|\.\s)'
+    message: "Blocking catastrophic path deletion (rm -rf / | ~ | .)"
+
+  - id: force_push_protected
+    pattern:
+      - 'git\s+push\s+.*(-f\b|--force\b)'
+      - '(main|master|develop)'
+    message: "Blocking force push to protected branch (main/master/develop)"
+
+  - id: destructive_sql
+    pattern: '(?i)(DROP\s+(TABLE|DATABASE|COLUMN)|TRUNCATE\s+TABLE)'
+    message: "Blocking destructive SQL (DROP/TRUNCATE). Review with /harness/review --db first."
+
+  - id: chmod_777
+    pattern: 'chmod\s+777'
+    message: "Blocking chmod 777 — set minimum required permissions."
+
+warned: []

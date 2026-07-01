@@ -30,7 +30,8 @@ regression: ## Audit all registered projects
 
 ## ── Templates ───────────────────────────────────────
 .PHONY: validate
-validate: ## Dry-run all 5 stack templates
+validate: ## Dry-run all 5 stack templates + variable consistency
+	@bash $(HARNESS_DIR)/scripts/validate-templates.sh || exit 1
 	@for t in go node python rust flutter; do \
 		echo "── Validating $$t ──"; \
 		bash $(HARNESS_DIR)/scripts/bootstrap.sh --type $$t --base main --dry-run /tmp/harness-validate-$$t || exit 1; \

@@ -100,13 +100,29 @@ Daily helpers: `/harness/work`, `/harness/debug`, `/harness/test`, `/harness/rev
 
 **Sub-agents** (`agents/`): planner, code-reviewer, security-reviewer, test-advisor, evaluator, api-contract, db-migrate, perf, refactoring-advisor, and the `epic-*` team (builder/planner/reviewer/auditor).
 
-**Skills** (`skills/harness/`): council, tdd, commit, verify, context, simplify, secure, debug, discover, document, deps-audit, api-scanner, perf, test-gen, test-impact, agent-introspection, and the `_dispatch` auto-router.
+**Skills** (`skills/harness/`): council, tdd, commit, verify, context, simplify, secure, debug, discover, document, deps-audit, api-scanner, perf, test-gen, test-impact, agent-introspection, the `_dispatch` auto-router, plus the security trio **threat-model → vuln-scan → triage** (attack-surface analysis → 4-dimension scan → attacker-perspective validation).
 
-> The pipeline ships with a **generic security baseline** (secret/PII/injection detection deferring to each project's `.gitleaks.toml`) and "critical-path" review heuristics — no organization-specific compliance baked in.
+> The pipeline ships with a **generic security baseline** (secret/PII/injection detection deferring to each project's `.gitleaks.toml`) and "critical-path" review heuristics — no organization-specific compliance baked in. The security skills carry no fixed compliance rules; if a project declares a regime (PCI-DSS, GDPR, …) they honor its fixed severities.
+
+### Active Hooks
+
+Beyond the session lifecycle, install wires event hooks into `~/.claude/settings.json`. All are **scope-gated** (opt-in via `~/.claude-harness/config` / `projects`) and fail-open:
+
+| Hook | Event | Purpose |
+|------|-------|---------|
+| `post-edit.sh` | PostToolUse (Write/Edit) | Generic secret/PII scan — blocks on private keys, cloud keys, card PANs |
+| `post-edit-lint.sh` | PostToolUse (Write/Edit) | Fast per-file lint/format hint (2s cap, never blocks) |
+| `audit-log.sh` | PostToolUse (Write/Edit/Bash) | Appends edits + commands to a daily JSONL audit log |
+| `pre-commit-reminder.sh` | PreToolUse (git commit) | Suggests ARCHITECTURE/DECISION/AGENTS.md updates for staged changes |
+| `pre-dangerous-cmd.sh` | PreToolUse (Bash) | Hard-blocks `rm -rf /`, force-push to protected branches, `--no-verify`, destructive SQL, `chmod 777`; extensible via `guard-rules.yaml` |
+| `pre-compact.sh` | PreCompact | Snapshots PII-free working state for post-compaction resume |
+| `stop-doc-update.sh` | Stop | Prompts doc updates when architecture/dep files changed |
+
+Extra block/warn rules live in `~/.claude-harness/guard-rules.yaml` (global) or `.harness-guard-rules.yaml` (project-local).
 
 ### Multi-Stack Templates
 
-Golden patterns for 5 stacks, each with tailored lefthook hooks and AI collaboration guides:
+Golden patterns for 5 stacks, each with tailored lefthook hooks and AI collaboration guides. Every stack also gets a shared **commit-msg** hook (Conventional Commits validation + `Co-Authored-By: Claude` stripping):
 
 | Stack | Pre-commit | Pre-push |
 |-------|-----------|----------|
@@ -115,6 +131,8 @@ Golden patterns for 5 stacks, each with tailored lefthook hooks and AI collabora
 | **Python** | gitleaks | ruff + mypy + pytest (selective) |
 | **Rust** | gitleaks + rustfmt | clippy + cargo test |
 | **Flutter** | gitleaks + dart format | flutter analyze + test (selective) |
+
+All hooks follow the non-interactive contract (`CI=1`, `exec </dev/null`, `npx --no-install`, direct binaries) so they never hang a TTY-less `git push`.
 
 ### Watch System (External Signals)
 
@@ -147,19 +165,25 @@ claude-harness/
 ├── commands/harness/     # Slash commands (discover/spec/go/check/ship/flow/…)
 ├── agents/               # Sub-agents (planner, reviewers, epic-* team)
 ├── skills/harness/        # Auto-invoked skills (council, tdd, verify, …)
-├── hooks/                # Auto-executed (session lifecycle)
+├── hooks/                # Auto-executed (session lifecycle + tool events)
 │   ├── _scope.sh         # Scope gating (opt-in)
 │   ├── session-start.sh  # Context injection + watch trigger
-│   └── session-end.sh    # Signal collection
+│   ├── session-end.sh    # Signal collection
+│   ├── post-edit*.sh     # Secret/PII scan + lint hint (PostToolUse)
+│   ├── pre-*.sh          # Dangerous-cmd block, commit reminder, compaction snapshot
+│   ├── audit-log.sh      # Tool-usage JSONL log
+│   └── stop-doc-update.sh# Doc-update prompt on Stop
 ├── scripts/
-│   ├── install.sh        # Global installation
+│   ├── install.sh        # Global installation (symlinks + settings.json hooks)
 │   ├── bootstrap.sh      # Template application
 │   ├── audit.sh          # Compliance check
+│   ├── affected-packages.sh   # Changed-file → test targets (selective runs)
+│   ├── validate-templates.sh  # Template {{VAR}} ↔ bootstrap.sh consistency
 │   ├── watch-check.sh    # Watch execution
 │   └── snapshot-diff.sh  # Baseline + diff emission (consumed by /harness/evolve)
 ├── templates/
-│   ├── common/           # Shared (gitleaks, security rules, docs)
-│   └── {go,node,python,rust,flutter}/
+│   ├── common/           # Shared (gitleaks, guard-rules, managed-mcp, docs)
+│   └── {go,node,python,rust,flutter}/   # lefthook (pre-commit + commit-msg + pre-push) + AGENTS.md
 ├── watchlist/
 │   ├── watchlist.yaml    # Watch source registry
 │   ├── snapshots/        # Point-in-time snapshots (diff baselines)

@@ -82,7 +82,8 @@ make test          # lint + validate
 
 The pipeline commands map to sub-agents in `agents/` (planner, code-reviewer,
 security-reviewer, test-advisor, evaluator, api-contract, db-migrate, epic-*) and
-skills in `skills/harness/` (council, tdd, commit, verify, context). The evolve cycle
+skills in `skills/harness/` (council, tdd, commit, verify, context, plus the
+security trio threat-model/vuln-scan/triage). The evolve cycle
 runs end-to-end in the conversation — nothing persists in a "pending" state.
 See `commands/harness/*.md`.
 
@@ -91,10 +92,14 @@ See `commands/harness/*.md`.
 ```
 claude-harness/
 ├── commands/harness/     # Slash commands (markdown prompts)
-├── hooks/                # Auto-executed hooks (session lifecycle)
-├── scripts/              # Bash utilities (install, bootstrap, audit, watch)
+├── hooks/                # Auto-executed hooks (session lifecycle + tool events)
+│   ├── _scope.sh / session-{start,end}.sh
+│   ├── post-edit{,-lint}.sh / audit-log.sh         # PostToolUse
+│   ├── pre-{dangerous-cmd,commit-reminder,compact}.sh  # PreToolUse / PreCompact
+│   └── stop-doc-update.sh                          # Stop
+├── scripts/              # Bash utilities (install, bootstrap, audit, watch, affected-packages, validate-templates)
 ├── templates/            # Multi-stack golden patterns
-│   ├── common/           # Shared across all stacks
+│   ├── common/           # Shared (gitleaks, guard-rules, managed-mcp, docs)
 │   ├── go/ node/ python/ rust/ flutter/
 ├── watchlist/            # Self-improvement engine
 │   ├── watchlist.yaml    # Registered watch sources
