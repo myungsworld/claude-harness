@@ -46,10 +46,10 @@ After all 4 voices report:
 ### 4. Record Decision
 
 ```
-Write $HARNESS_DIR/memory/decision-{slug}.md
-  type: decision   importance: 0.9
+Record a project memory:
+  type: decision   name: "Decision: {question}"
   body: "Context: ...\nOptions: ...\nChosen: ...\nRationale: ...\nTrade-off accepted: ..."
-Then append one line to $HARNESS_DIR/memory/INDEX.md
+Write the memory file and add its MEMORY.md line.
 ```
 
 ## Evidence Required
@@ -57,7 +57,7 @@ Then append one line to $HARNESS_DIR/memory/INDEX.md
 - [ ] All 4 voices were summoned and reported back
 - [ ] Areas of agreement and disagreement are listed
 - [ ] A recommended option with key trade-off is presented
-- [ ] Decision recorded in $HARNESS_DIR/memory with rationale
+- [ ] Decision recorded in project memory with rationale
 - [ ] No voice received the full conversation history
 
 ## Red Flags

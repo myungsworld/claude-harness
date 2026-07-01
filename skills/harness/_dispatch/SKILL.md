@@ -24,7 +24,7 @@ Invoke the matching skill **BEFORE** responding. Even 1% relevance = invoke.
 | Context window > 70% used | **context** |
 | User request is vague, unfocused, or solution without problem | **discover** |
 | User shares code for review / asks to refactor/analyze | analyze code smells + suggest refactorings → feed into `/flow` Direct |
-| Session start (`$HARNESS_DIR/memory/psychographic.md` exists) | Read it → apply 5-dimension profile |
+| Session start (project memory has a psychographic profile) | Read it → apply 5-dimension profile |
 | Orchestration run active (`$HARNESS_DIR/orchestrator/run.json` status="running") | **orchestrate** |
 | Inter-agent message received or `/intervene` run | **orchestrate** |
 
@@ -79,18 +79,17 @@ After selecting skills, append to `$HARNESS_DIR/dispatch/dispatch_YYYYMMDD.jsonl
 
 ## Memory-Augmented Dispatch
 
-Memory lives in `$HARNESS_DIR/memory/` — one Markdown file per fact (frontmatter:
-`name`, `type`, `importance`, `created`, `tags`) plus `INDEX.md` (one line per memory).
-No external MCP; use Read / Write / grep.
+Uses Claude Code's project memory — auto-recalled at session start (one Markdown
+file per fact + a `MEMORY.md` index in the project memory dir). No external MCP.
 
 Before invoking any skill:
 
-1. **At task start**: grep `$HARNESS_DIR/memory/INDEX.md` for task keywords → Read the top matches
-2. **On errors**: grep INDEX.md for the error category → surfaces past `resolution` entries
-3. **On architectural decisions**: grep INDEX.md for the domain → past `decision` entries (importance 0.9) rank first
-4. **After resolution**: Write a new `$HARNESS_DIR/memory/<slug>.md` (type `resolution` importance 0.8, or `decision` importance 0.9) and append its one-line summary to INDEX.md
+1. **At task start**: check the project memory already in context for entries related to the task
+2. **On errors**: check for past `resolution` entries matching the error category
+3. **On architectural decisions**: check for past `decision` entries in the domain
+4. **After resolution**: record a new project memory (type `resolution` or `decision`) — write the memory file and add its `MEMORY.md` line
 
-Ranking: sort matches by `importance`, then by `created` (most recent first).
+When memory is large, prefer entries whose `description` matches the task, then the most recent.
 
 ## Evolved Skills
 
@@ -115,8 +114,8 @@ Scan `$HARNESS_DIR/evolved/` for auto-evolved skills generated from actual failu
 
 ### How to use
 
-1. Session start: Read `$HARNESS_DIR/memory/psychographic.md` → load profile
-2. No file: use defaults (moderate / balanced / standard / collaborative / balanced)
+1. Session start: read the psychographic profile from project memory (type=psychographic) if present
+2. No profile: use defaults (moderate / balanced / standard / collaborative / balanced)
 3. Apply dimensions:
    - `scope_appetite=conservative`: prefer `simplify`; flag changes touching >3 files
    - `risk_tolerance=cautious`: run `verify` after every skill
@@ -124,4 +123,4 @@ Scan `$HARNESS_DIR/evolved/` for auto-evolved skills generated from actual failu
    - `autonomy=guided`: present plan before execution; ask at each decision point
    - `architecture_care=principled`: trigger `council` for architectural decisions
 
-Store profiles: Write `$HARNESS_DIR/memory/psychographic.md` (type=psychographic, importance=0.8) and add its INDEX.md line.
+Store profiles: record a project memory (type=psychographic) with the profile, and add its `MEMORY.md` line.
