@@ -61,6 +61,17 @@ make test          # lint + validate
 /harness/orbit      # Alias of /flow
 ```
 
+**Multi-agent orchestration** — round-based control loop over a dependency graph
+of subagents, with resumable on-disk state (`orchestrator/run.json`):
+
+```
+/harness/status     # Read-only dashboard of the active orchestration run
+/harness/intervene  # Queue a steering directive (retry/block/add/edit/abort/note) for the next round
+```
+
+The loop itself lives in the **orchestrate** skill; `scripts/orchestrate.sh` owns all
+state mutation. Intervention is round-based (subagents run to completion), not live.
+
 **Daily helpers**:
 
 ```
@@ -82,7 +93,7 @@ make test          # lint + validate
 
 The pipeline commands map to sub-agents in `agents/` (planner, code-reviewer,
 security-reviewer, test-advisor, evaluator, api-contract, db-migrate, epic-*) and
-skills in `skills/harness/` (council, tdd, commit, verify, context, plus the
+skills in `skills/harness/` (council, tdd, commit, verify, context, orchestrate, plus the
 security trio threat-model/vuln-scan/triage). The evolve cycle
 runs end-to-end in the conversation — nothing persists in a "pending" state.
 See `commands/harness/*.md`.
@@ -97,7 +108,7 @@ claude-harness/
 │   ├── post-edit{,-lint}.sh / audit-log.sh         # PostToolUse
 │   ├── pre-{dangerous-cmd,commit-reminder,compact}.sh  # PreToolUse / PreCompact
 │   └── stop-doc-update.sh                          # Stop
-├── scripts/              # Bash utilities (install, bootstrap, audit, watch, affected-packages, validate-templates)
+├── scripts/              # Bash utilities (install, bootstrap, audit, watch, orchestrate, affected-packages, validate-templates)
 ├── templates/            # Multi-stack golden patterns
 │   ├── common/           # Shared (gitleaks, guard-rules, managed-mcp, docs)
 │   ├── go/ node/ python/ rust/ flutter/

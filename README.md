@@ -100,9 +100,26 @@ Daily helpers: `/harness/work`, `/harness/debug`, `/harness/test`, `/harness/rev
 
 **Sub-agents** (`agents/`): planner, code-reviewer, security-reviewer, test-advisor, evaluator, api-contract, db-migrate, perf, refactoring-advisor, and the `epic-*` team (builder/planner/reviewer/auditor).
 
-**Skills** (`skills/harness/`): council, tdd, commit, verify, context, simplify, secure, debug, discover, document, deps-audit, api-scanner, perf, test-gen, test-impact, agent-introspection, the `_dispatch` auto-router, plus the security trio **threat-model → vuln-scan → triage** (attack-surface analysis → 4-dimension scan → attacker-perspective validation).
+**Skills** (`skills/harness/`): council, tdd, commit, verify, context, simplify, secure, debug, debug-sandbox, discover, document, deps-audit, api-scanner, perf, test-gen, test-impact, refactor-sandbox, agent-introspection, the `_dispatch` auto-router, the `orchestrate` control loop, plus the security trio **threat-model → vuln-scan → triage** (attack-surface analysis → 4-dimension scan → attacker-perspective validation).
 
 > The pipeline ships with a **generic security baseline** (secret/PII/injection detection deferring to each project's `.gitleaks.toml`) and "critical-path" review heuristics — no organization-specific compliance baked in. The security skills carry no fixed compliance rules; if a project declares a regime (PCI-DSS, GDPR, …) they honor its fixed severities.
+
+### Multi-Agent Orchestration
+
+Where `/harness/flow` spawns sub-agents inline and forgets them, the **orchestrate** engine runs a fleet of sub-agents over a dependency graph with **resumable, steerable, on-disk state** (`$HARNESS_DIR/orchestrator/run.json`). A run survives context compaction, can be inspected any time, and can be steered between rounds.
+
+```
+spawn ready batch → collect results → [ROUND BOUNDARY: human /intervene] → next batch
+```
+
+| Piece | Role |
+|-------|------|
+| `orchestrate` skill | The control loop — spawns dependency-ordered batches round by round, relays inter-agent messages, pauses at each round boundary |
+| `/harness/status` | Read-only dashboard of the active run (per-agent glyphs, deps, queued interventions, deadlock warnings) |
+| `/harness/intervene` | Queue a directive — `retry` / `block` / `add` / `edit` / `note` / `abort` — applied at the next round boundary |
+| `scripts/orchestrate.sh` | Owns **all** state mutation (dependency math, status transitions); `run.json` is never hand-edited |
+
+Intervention is **round-based, not live**: runtime sub-agents run to completion, so a directive takes effect on the *next* round, not the running one.
 
 ### Active Hooks
 
@@ -177,10 +194,12 @@ claude-harness/
 │   ├── install.sh        # Global installation (symlinks + settings.json hooks)
 │   ├── bootstrap.sh      # Template application
 │   ├── audit.sh          # Compliance check
+│   ├── orchestrate.sh    # Orchestration state machine (run.json mutation)
 │   ├── affected-packages.sh   # Changed-file → test targets (selective runs)
 │   ├── validate-templates.sh  # Template {{VAR}} ↔ bootstrap.sh consistency
 │   ├── watch-check.sh    # Watch execution
 │   └── snapshot-diff.sh  # Baseline + diff emission (consumed by /harness/evolve)
+├── tests/                # Bash test suite (run.sh + test-*.sh; `make test-bash`)
 ├── templates/
 │   ├── common/           # Shared (gitleaks, guard-rules, managed-mcp, docs)
 │   └── {go,node,python,rust,flutter}/   # lefthook (pre-commit + commit-msg + pre-push) + AGENTS.md
@@ -201,8 +220,9 @@ make install        # Global install (hooks + commands)
 make audit          # Audit current directory
 make regression     # Audit all registered projects
 make validate       # Dry-run all 5 stack templates
-make lint           # Bash syntax check
-make test           # lint + validate
+make lint           # Bash syntax check (hooks + scripts + tests)
+make test-bash      # Run the bash test suite (tests/run.sh)
+make test           # lint + validate + bash tests
 make register P=..  # Register a project
 make watch-status   # Show watch sources status
 ```

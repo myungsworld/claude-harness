@@ -25,8 +25,9 @@ Invoke the matching skill **BEFORE** responding. Even 1% relevance = invoke.
 | User request is vague, unfocused, or solution without problem | **discover** |
 | User shares code for review / asks to refactor/analyze | analyze code smells + suggest refactorings → feed into `/flow` Direct |
 | Session start (project memory has a psychographic profile) | Read it → apply 5-dimension profile |
-| Orchestration run active (`$HARNESS_DIR/orchestrator/run.json` status="running") | **orchestrate** |
-| Inter-agent message received or `/intervene` run | **orchestrate** |
+| Orchestration run active (`$HARNESS_DIR/orchestrator/run.json` status="running") | **orchestrate** — resume the round-based control loop |
+| Multi-agent job requested (dependencies, batches, reusable/resumable run) | **orchestrate** — plan agents, `orchestrate.sh init`, enter loop |
+| `/harness/intervene` or `/harness/status` run, or an inter-agent message received | **orchestrate** — drain `control[]` next round; `/status` is read-only |
 
 ## Loop Transition Signals
 

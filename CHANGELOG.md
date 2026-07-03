@@ -5,6 +5,17 @@ All notable changes to claude-harness will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Multi-agent orchestration** subsystem: a resumable, steerable control loop
+  over a dependency graph of sub-agents with on-disk state
+  (`$HARNESS_DIR/orchestrator/run.json`). The `orchestrate` skill drives the
+  round-by-round loop; `scripts/orchestrate.sh` owns all state mutation;
+  `/harness/status` (read-only dashboard) and `/harness/intervene`
+  (retry/block/add/edit/note/abort, applied at the next round boundary) steer it.
+  Intervention is round-based — runtime sub-agents run to completion. Covered by
+  `tests/test-orchestrate.sh`.
+- **Bash test suite** (`tests/`): `run.sh` runner plus `test-*.sh` cases
+  (guard-rules, session-start/end, orchestrate); wired into `make test-bash`
+  and `make test`.
 - **Event hooks** ported from osn-harness (de-branded, scope-gated, fail-open):
   `post-edit.sh` (generic secret/PII block — private keys, cloud keys, card PANs),
   `post-edit-lint.sh` (per-file lint hint), `audit-log.sh` (tool-usage JSONL),
